@@ -8,8 +8,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.voltornist.taskmanager.model.Task
@@ -21,8 +22,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             TaskManagerTheme {
-                Scaffold(modifier = Modifier.fillMaxSize()) { innerPadding ->
-                    TaskList(modifier = Modifier.padding(innerPadding))
+                Scaffold(
+                    modifier = Modifier.fillMaxSize()
+                ) { innerPadding ->
+                    TaskList(
+                        modifier = Modifier.padding(innerPadding)
+                    )
                 }
             }
         }
@@ -31,23 +36,65 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun TaskList(modifier: Modifier = Modifier) {
-    val tasks = listOf(
-        Task(1, "Виконати лабораторну роботу", "Навчання",
-            "Створити інтерфейс застосунку", false),
-        Task(2, "Купити продукти", "Особисте",
-            "Молоко, хліб та овочі", true),
-        Task(3, "Підготуватися до занять", "Навчання",
-            null, false)
-    )
+    val tasks = remember {
+        mutableStateListOf(
+            Task(1, "Виконати лабораторну роботу", "Навчання",
+                "Створити інтерфейс застосунку", false),
+            Task(2, "Купити продукти", "Особисте",
+                "Молоко, хліб та овочі", true),
+            Task(3, "Підготуватися до занять", "Навчання",
+                null, false)
+        )
+    }
 
-    LazyColumn(
-        modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    var showForm by remember { mutableStateOf(false) }
+
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(16.dp)
     ) {
-        items(tasks, key = { it.id }) { task ->
-            TaskCard(task = task)
+        Text(
+            text = stringResource(R.string.task_list),
+            style = MaterialTheme.typography.headlineMedium
+        )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        Button(
+            onClick = { showForm = true },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.add_task))
         }
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        LazyColumn(
+            modifier = Modifier.weight(1f),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            items(tasks, key = { it.id }) { task ->
+                TaskCard(task = task)
+            }
+        }
+    }
+
+    if (showForm) {
+        AddTaskForm(
+            onSave = { title, category, description ->
+                tasks.add(
+                    Task(
+                        id = (tasks.maxOfOrNull { it.id } ?: 0) + 1,
+                        title = title,
+                        category = category,
+                        description = description
+                    )
+                )
+                showForm = false
+            },
+            onCancel = { showForm = false }
+        )
     }
 }
 
