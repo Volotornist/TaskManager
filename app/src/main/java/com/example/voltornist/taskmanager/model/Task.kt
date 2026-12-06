@@ -5,5 +5,5 @@ data class Task(
     val title: String,
     val category: String,
     val description: String?,
-    var isCompleted: Boolean = false
+    val isCompleted: Boolean = false
 )

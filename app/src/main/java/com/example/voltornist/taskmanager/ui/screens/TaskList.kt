@@ -12,7 +12,8 @@ import com.example.voltornist.taskmanager.ui.components.TaskCard
 @Composable
 fun TaskList(
     tasks: List<Task>,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onTaskClick: (Task) -> Unit = {}
 ) {
     LazyColumn(
         modifier = modifier.fillMaxSize(),
@@ -20,7 +21,10 @@ fun TaskList(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         items(tasks, key = { it.id }) { task ->
-            TaskCard(task = task)
+            TaskCard(
+                task = task,
+                onClick = { onTaskClick(task) }
+            )
         }
     }
 }
