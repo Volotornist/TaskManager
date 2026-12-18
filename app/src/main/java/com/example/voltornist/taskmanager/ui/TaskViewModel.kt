@@ -3,8 +3,7 @@ package com.example.voltornist.taskmanager.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.voltornist.taskmanager.data.DatabaseProvider
-import com.example.voltornist.taskmanager.data.TaskRepository
+import com.example.voltornist.taskmanager.TaskManagerApplication
 import com.example.voltornist.taskmanager.model.Task
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -15,9 +14,8 @@ import kotlinx.coroutines.launch
 class TaskViewModel(application: Application) :
     AndroidViewModel(application) {
 
-    private val repository = TaskRepository(
-        DatabaseProvider.getDatabase(application).taskDao()
-    )
+    private val repository =
+        (application as TaskManagerApplication).container.taskRepository
 
     val uiState: StateFlow<TaskListUiState> =
         repository.tasks
