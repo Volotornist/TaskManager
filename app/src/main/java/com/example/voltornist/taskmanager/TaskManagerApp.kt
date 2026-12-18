@@ -5,43 +5,22 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.ui.NavDisplay
-import com.example.voltornist.taskmanager.model.Task
 import com.example.voltornist.taskmanager.navigation.*
+import com.example.voltornist.taskmanager.ui.TaskViewModel
 import com.example.voltornist.taskmanager.ui.screens.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaskManagerApp() {
-    var tasks by remember {
-        mutableStateOf(
-            listOf(
-                Task(
-                    1,
-                    "Виконати лабораторну роботу",
-                    "Навчання",
-                    "Створити інтерфейс застосунку",
-                    false
-                ),
-                Task(
-                    2,
-                    "Купити продукти",
-                    "Особисте",
-                    "Молоко, хліб та овочі",
-                    true
-                ),
-                Task(
-                    3,
-                    "Підготуватися до занять",
-                    "Навчання",
-                    null,
-                    false
-                )
-            )
-        )
-    }
+fun TaskManagerApp(
+    taskViewModel: TaskViewModel = viewModel()
+) {
+    val uiState by taskViewModel.uiState.collectAsStateWithLifecycle()
+    val tasks = uiState.tasks
 
     val backStack = rememberNavBackStack(TaskListRoute)
 
@@ -77,15 +56,11 @@ fun TaskManagerApp() {
                 ) { innerPadding ->
                     AddTaskScreen(
                         onSave = { title, category, description, isCompleted ->
-                            val nextId =
-                                (tasks.maxOfOrNull { it.id } ?: 0) + 1
-
-                            tasks = tasks + Task(
-                                id = nextId,
-                                title = title,
-                                category = category,
-                                description = description,
-                                isCompleted = isCompleted
+                            taskViewModel.addTask(
+                                title,
+                                category,
+                                description,
+                                isCompleted
                             )
 
                             backStack.removeLastOrNull()
@@ -116,15 +91,7 @@ fun TaskManagerApp() {
                         TaskDetailScreen(
                             task = selectedTask,
                             onToggleCompleted = {
-                                tasks = tasks.map { task ->
-                                    if (task.id == route.taskId) {
-                                        task.copy(
-                                            isCompleted = !task.isCompleted
-                                        )
-                                    } else {
-                                        task
-                                    }
-                                }
+                                taskViewModel.toggleCompleted(route.taskId)
                             },
                             onBack = {
                                 backStack.removeLastOrNull()
